@@ -32,7 +32,7 @@ apply.sh            # reads profile, runs each listed script in order
 profile.example     # committed; every app listed, most commented out
 profile             # the machine's own copy; NOT committed
 .gitignore          # contains: profile
-INSTALL.md          # human setup steps (already exists, don't rewrite it)
+README.md           # overview, setup steps and script rules
 scripts/
   chrome.sh
 old/                # previous scripts, kept for reference until converted
@@ -69,6 +69,11 @@ chrome
     - adds the Flathub remote first if it's missing,
     - checks with `flatpak info com.google.Chrome` and skips if it's already installed.
 4. Put `chrome` in `profile.example`, uncommented, under a `# --- Personal ---` heading.
+
+## Decisions
+
+- 2026-12-12: new root README.md gives the high-level overview, setup steps and script rules, and replaces INSTALL.md (removed). The previous README is kept as `old/README.md`.
+- `apply.sh` counts a script as "already installed" when its output contains that phrase, since both cases exit 0.
 
 ## Done when
 
