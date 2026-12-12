@@ -2,6 +2,7 @@
 # One script name per line (runs scripts/<name>.sh). Lines starting with # are off.
 
 # --- Company standard ---
+bitwarden
 jetbrains-toolbox
 # phpstorm
 

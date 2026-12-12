@@ -19,6 +19,25 @@ A `ujust` recipe is only used if it runs without prompts when called from a scri
 
 Origin: 2026-12-12, agreed while adding JetBrains Toolbox, which Aurora provides as `ujust install-jetbrains-toolbox`.
 
+### Exceptions to the install source order
+
+Each exception is listed here, with the reason, and noted in the script's header.
+
+| App | Installed as | Instead of | Why |
+|---|---|---|---|
+| Bitwarden (`scripts/bitwarden.sh`) | AppImage in `~/Applications`, from Bitwarden's own update feed | Flatpak (`com.bitwarden.desktop`) | Bitwarden must not be sandboxed: it talks to other apps, e.g. as the SSH agent for git and PhpStorm. |
+
+Origin: 2026-12-12, decided while adding Bitwarden.
+
+### Bitwarden updates
+
+The app's own updater did not keep the AppImage current (this machine was on 2026.9.0 with 2026.11.1 out), so `scripts/bitwarden.sh` also updates it:
+
+- It reads the latest version, file name and SHA-512 from `https://artifacts.bitwarden.com/desktop/latest-linux.yml` (the feed the app itself uses).
+- The installed version is recorded in `~/Applications/.Bitwarden.AppImage.version`. If it matches the latest, nothing changes.
+- A newer version is downloaded, checked against the SHA-512, and only then replaces the old AppImage. A running Bitwarden keeps the old version until it is restarted.
+- If the feed can't be reached, an existing install is left alone and the script still succeeds.
+
 ## Testing
 
 ### Install source order
@@ -33,3 +52,19 @@ Origin: 2026-12-12, agreed while adding JetBrains Toolbox, which Aurora provides
 - [ ] An app Aurora provides (image or `ujust` recipe) is installed through Aurora's recipe, not copied install steps.
 - [ ] A `ujust` recipe used by a script completes without prompting when run with no terminal input.
 - [x] `ujust install-jetbrains-toolbox` runs without prompts (checked 2026-12-12 on a machine where Toolbox was already installed).
+- [ ] Every script that doesn't follow the order is listed under "Exceptions to the install source order", and says so in its header.
+
+### Bitwarden install and updates
+
+**Intent:** Bitwarden is installed unsandboxed and kept on the latest version, safely.
+
+**Surfaces:**
+- `scripts/bitwarden.sh`
+
+#### Scenarios
+
+- [x] On a fresh home folder, the latest AppImage is downloaded, its checksum checked, and a menu entry with icon added (checked 2026-12-12).
+- [x] A second run with the latest version installed changes nothing and reports "already installed" (checked 2026-12-12).
+- [ ] When a newer version is out, it replaces the old AppImage and updates the recorded version.
+- [ ] A download whose checksum doesn't match is thrown away and the installed AppImage is left unchanged.
+- [ ] With no network, an existing install is reported as installed and the script exits 0.
