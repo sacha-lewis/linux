@@ -74,6 +74,7 @@ chrome
 
 - 2026-12-12: new root README.md gives the high-level overview, setup steps and script rules, and replaces INSTALL.md (removed). The previous README is kept as `old/README.md`.
 - `apply.sh` counts a script as "already installed" when its output contains that phrase, since both cases exit 0.
+- 2026-12-12: Chrome extensions (bitwarden, pip, dark-reader) are one script each. Each opens its Web Store page and you click "Add to Chrome" (no force-install policy, so they stay removable). Check: `Extensions/<id>` folder in any Chrome profile.
 
 ## Done when
 
