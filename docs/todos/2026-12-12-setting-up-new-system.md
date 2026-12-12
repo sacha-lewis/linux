@@ -77,6 +77,7 @@ chrome
 - 2026-12-12: Chrome extensions (bitwarden, pip, dark-reader) are one script each. Each opens its Web Store page and you click "Add to Chrome" (no force-install policy, so they stay removable). Check: `Extensions/<id>` folder in any Chrome profile.
 - 2026-12-12: Bitwarden is an AppImage, not Flatpak (must not be sandboxed); its script also updates it. Exception recorded in docs/features/setup-scripts.md at the user's request.
 - 2026-12-12: Chromium stays vanilla (no extensions) to test sites as customers see them.
+- 2026-12-12: no script for switching plain Aurora to Aurora DX (needed for Docker). It's a one-time fix for a wrong install, needs two reboots, and Aurora's recipes (`ujust devmode`, `ujust dx-group`) ask questions, so a script would have to copy their steps. It's a manual README step instead (step 4). On the first target machine `ujust dx-group` left the docker group empty; README step 4 keeps `ujust dx-group` (hoping it's fixed upstream) with `sudo usermod -aG docker,incus-admin,libvirt,dialout $USER` as the fallback, which worked. Found on the first target machine, which was installed with plain Aurora.
 
 ## Done when
 
