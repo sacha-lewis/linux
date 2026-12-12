@@ -76,6 +76,7 @@ chrome
 - `apply.sh` counts a script as "already installed" when its output contains that phrase, since both cases exit 0.
 - 2026-12-12: Chrome extensions (bitwarden, pip, dark-reader) are one script each. Each opens its Web Store page and you click "Add to Chrome" (no force-install policy, so they stay removable). Check: `Extensions/<id>` folder in any Chrome profile.
 - 2026-12-12: Bitwarden is an AppImage, not Flatpak (must not be sandboxed); its script also updates it. Exception recorded in docs/features/setup-scripts.md at the user's request.
+- 2026-12-12: Chromium stays vanilla (no extensions) to test sites as customers see them.
 
 ## Done when
 
