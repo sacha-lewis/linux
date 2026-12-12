@@ -54,7 +54,7 @@ Write it down here. Each manual step is a script still waiting to be written.
 
 - **Public repo:** no secrets, tokens, passwords, client names, server addresses or personal emails.
 - **Safe to run twice:** check whether the app is already installed. If it is, print `<name>: already installed` and exit 0. `apply.sh` looks for that phrase.
-- **Respect the immutable OS:** prefer Flatpak, then Homebrew, then a user-level install. No `rpm-ostree` layering unless explicitly needed.
+- **Install source:** follow the install source order in [docs/features/setup-scripts.md](docs/features/setup-scripts.md) (Aurora first, then Flatpak, Homebrew, custom code).
 - **Plain bash:** `#!/usr/bin/env bash` and `set -euo pipefail`, short clear messages, non-zero exit on real failure.
 - **No sudo unless needed**, and say so in the script's comment header.
 - Each script starts with a comment header: what it installs, how, and how it checks whether it's already there.

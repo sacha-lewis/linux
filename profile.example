@@ -1,6 +1,10 @@
 # Copy this file to "profile" and uncomment the apps this machine should get.
 # One script name per line (runs scripts/<name>.sh). Lines starting with # are off.
 
+# --- Company standard ---
+jetbrains-toolbox
+phpstorm
+
 # --- Personal ---
 chrome
 chrome-extension-bitwarden
