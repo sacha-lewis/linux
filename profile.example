@@ -3,6 +3,7 @@
 
 # --- Company standard ---
 bitwarden
+bitwarden-ssh-agent
 jetbrains-toolbox
 # phpstorm
 remmina

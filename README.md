@@ -29,22 +29,44 @@ At the end, `apply.sh` prints what was done, what was already installed, and wha
 1. **Install Aurora DX** from a USB stick. On the first boot, if Secure Boot is on, choose **Enroll MOK**, then **Continue**, then **Yes**. Enter the password `universalblue` (nothing shows while you type; the keyboard is US layout here), then **Reboot**.
 2. **Turn on disk encryption** in the installer: tick **Encrypt my data** and set a strong passphrase. This can't be added later without wiping the machine.
 3. **Create your user** with a password. Leave automatic login off.
-4. **Get this repo** (public, so no SSH key is needed):
+4. **Set up Aurora DX** (the developer image, which has Docker). First check whether it's already on:
+
+   ```bash
+   rpm-ostree status --booted | grep aurora-dx
+   ```
+
+   If that prints nothing, plain Aurora was installed. Set up Aurora DX by hand (the recipes ask questions, so there is no script for this):
+
+   ```bash
+   ujust devmode      # answer yes to switching; the dev flatpaks and fonts questions are optional
+   # reboot
+   ujust dx-group     # adds you to the docker group (and incus-admin, libvirt, dialout)
+   # reboot
+   docker info        # should work without sudo
+   ```
+
+   If `docker info` says `permission denied`, `ujust dx-group` didn't add you to the groups (`getent group docker` shows no user; seen on 2026-12-12). Add yourself, then log out and back in:
+
+   ```bash
+   sudo usermod -aG docker,incus-admin,libvirt,dialout $USER
+   ```
+
+5. **Get this repo** (public, so no SSH key is needed):
 
    ```bash
    git clone https://github.com/sacha-lewis/linux
    cd linux
    ```
 
-5. **Make your profile**, then open `profile` and remove the `#` in front of what this machine should get:
+6. **Make your profile**, then open `profile` and remove the `#` in front of what this machine should get:
 
    ```bash
    cp profile.example profile
    ```
 
-6. **Apply it:** `./apply.sh`
-7. **Run it again:** `./apply.sh` should report everything as already installed. If it tries to install something again, that script needs fixing.
-8. **Reboot and sign in** to the services where your data lives (Bitwarden, GitHub, Google Drive, and so on).
+7. **Apply it:** `./apply.sh`
+8. **Run it again:** `./apply.sh` should report everything as already installed. If it tries to install something again, that script needs fixing.
+9. **Reboot and sign in** to the services where your data lives (Bitwarden, GitHub, Google Drive, and so on).
 
 ## Anything you did by hand
 
