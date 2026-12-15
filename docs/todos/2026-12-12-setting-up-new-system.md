@@ -79,6 +79,7 @@ chrome
 - 2026-12-12: Chromium stays vanilla (no extensions) to test sites as customers see them.
 - 2026-12-12: `bitwarden-ssh-agent` script points SSH_AUTH_SOCK at Bitwarden's socket (`~/.bitwarden-ssh-agent.sock`) through `~/.config/environment.d/` (desktop apps such as PhpStorm) and `~/.bashrc.d/` (terminals). On the new machine the session pointed at the system's empty ssh-agent, so ssh never asked Bitwarden. Turning on Bitwarden's SSH agent stays a manual setting in Bitwarden.
 - 2026-12-12: no script for switching plain Aurora to Aurora DX (needed for Docker). It's a one-time fix for a wrong install, needs two reboots, and Aurora's recipes (`ujust devmode`, `ujust dx-group`) ask questions, so a script would have to copy their steps. It's a manual README step instead (step 4). On the first target machine `ujust dx-group` left the docker group empty; README step 4 keeps `ujust dx-group` (hoping it's fixed upstream) with `sudo usermod -aG docker,incus-admin,libvirt,dialout $USER` as the fallback, which worked. Found on the first target machine, which was installed with plain Aurora.
+- 2026-12-15: `google-drive` script mounts Google Drive at `~/GoogleDrive` with rclone (in the Aurora image) and a systemd user service. The Google OAuth Client ID and Secret are kept in Bitwarden and pasted in by hand on each new machine; the script asks for them. The sign-in token is not saved in Bitwarden, since each machine gets its own by signing in.
 
 ## Done when
 
@@ -89,4 +90,4 @@ chrome
 
 ## Next apps (not yet; one at a time when asked)
 
-Bitwarden, JetBrains Toolbox / PHPStorm, NoMachine, Firefox, LocalSend, distroboxes (Ubuntu 22, Ubuntu 24), Google Drive sync.
+Bitwarden, JetBrains Toolbox / PHPStorm, NoMachine, Firefox, LocalSend, distroboxes (Ubuntu 22, Ubuntu 24).
