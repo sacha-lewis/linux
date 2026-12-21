@@ -81,6 +81,7 @@ chrome
 - 2026-12-12: no script for switching plain Aurora to Aurora DX (needed for Docker). It's a one-time fix for a wrong install, needs two reboots, and Aurora's recipes (`ujust devmode`, `ujust dx-group`) ask questions, so a script would have to copy their steps. It's a manual README step instead (step 4). On the first target machine `ujust dx-group` left the docker group empty; README step 4 keeps `ujust dx-group` (hoping it's fixed upstream) with `sudo usermod -aG docker,incus-admin,libvirt,dialout $USER` as the fallback, which worked. Found on the first target machine, which was installed with plain Aurora.
 - 2026-12-15: `google-drive` script mounts Google Drive at `~/GoogleDrive` with rclone (in the Aurora image) and a systemd user service. The Google OAuth Client ID and Secret are kept in Bitwarden and pasted in by hand on each new machine; the script asks for them. The sign-in token is not saved in Bitwarden, since each machine gets its own by signing in.
 - 2026-12-19: `virt-manager` script gets Virtual Machine Manager ready to use. The app, QEMU and libvirt are already in the Aurora DX image, so it checks they are there and turns on the libvirt services and default network if they are off. Downloading an ISO and creating the VM stay manual, at the user's request.
+- 2026-12-21: `localsend` script installs LocalSend from Flathub. It leaves the firewall alone: LocalSend needs port 53317 (TCP and UDP), which the default FedoraWorkstation zone already allows.
 
 ## Done when
 
@@ -91,4 +92,4 @@ chrome
 
 ## Next apps (not yet; one at a time when asked)
 
-Bitwarden, JetBrains Toolbox / PHPStorm, NoMachine, Firefox, LocalSend, distroboxes (Ubuntu 22, Ubuntu 24).
+Bitwarden, JetBrains Toolbox / PHPStorm, NoMachine, Firefox, distroboxes (Ubuntu 22, Ubuntu 24).
