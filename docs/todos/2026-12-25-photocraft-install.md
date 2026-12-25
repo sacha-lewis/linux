@@ -70,3 +70,11 @@ The MCP server and control channel can only read and write inside folders named 
 4. Should the sandbox escape be blocked from the start?
 5. Should PhotoCraft be off by default for new machines, or on everywhere?
 6. Is an early alpha stable enough to build automation on now?
+
+## Decisions
+
+- 2026-12-25: `photocraft` script installs the Flatpak system-wide from ArtCraft's own repo. Exception to the install source order, because PhotoCraft isn't on Flathub; add it to the exceptions table in `docs/features/setup-scripts.md` at closing.
+- 2026-12-25: the script removes PhotoCraft's access to Documents and Pictures and blocks running commands outside the sandbox. The folder for scripts is allowed by hand, so its path stays out of this public repo.
+- 2026-12-25: a `~/.local/bin/photocraft-cli` wrapper runs the CLI inside the Flatpak.
+- 2026-12-25: off by default in `profile.example`, because it is early alpha.
+- 2026-12-25: this to-do covers the install only. Controlling the edits gets its own spec.
