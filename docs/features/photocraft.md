@@ -19,7 +19,7 @@ Origin: 2026-12-25, asked for a way to control a photo editor through commands; 
 
 ## Install
 
-Turn on `photocraft` in `profile` and run `./apply.sh`, or run `bash scripts/photocraft.sh`. It is off by default in `profile.example`, because PhotoCraft is early alpha.
+Turn on `photocraft` in `profile` and run `./apply.sh`, or run `bash scripts/photocraft.sh`. It is on by default in `profile.example`. PhotoCraft is early alpha, so work on copies of important files.
 
 The script:
 
