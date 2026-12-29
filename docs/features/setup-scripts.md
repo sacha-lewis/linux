@@ -29,6 +29,7 @@ Each exception is listed here, with the reason, and noted in the script's header
 | Claude Code (`scripts/claude-cli.sh`) | Anthropic's native installer, `~/.local/bin/claude` | Homebrew cask `claude-code` (Aurora's `ujust bbrew` shows menus, so it can't be used) | Anthropic's recommended install; Claude Code updates itself, while the cask lags behind. |
 | PhotoCraft (`scripts/photocraft.sh`) | Flatpak from ArtCraft's own repo | Flatpak from Flathub | It isn't on Flathub. Details: [photocraft.md](photocraft.md). |
 | VectorCraft (`scripts/vectorcraft.sh`) | Flatpak from ArtCraft's own repo | Flatpak from Flathub | It isn't on Flathub. Details: [vectorcraft.md](vectorcraft.md). |
+| FilmCraft (`scripts/filmcraft.sh`) | Flatpak from ArtCraft's own repo | Flatpak from Flathub | It isn't on Flathub. Details: [filmcraft.md](filmcraft.md). |
 
 Origin: 2026-12-12, decided while adding Bitwarden and Claude Code.
 
