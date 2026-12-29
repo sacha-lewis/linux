@@ -19,8 +19,6 @@ A `ujust` recipe is only used if it runs without prompts when called from a scri
 
 Origin: 2026-12-12, agreed while adding JetBrains Toolbox, which Aurora provides as `ujust install-jetbrains-toolbox`.
 
-[Guake](guake.md) uses the fourth option. Its installer extracts signed Fedora packages into the user account and checks for newer packages on each run.
-
 ### Exceptions to the install source order
 
 Each exception is listed here, with the reason, and noted in the script's header.
