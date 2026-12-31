@@ -30,6 +30,7 @@ Each exception is listed here, with the reason, and noted in the script's header
 | PhotoCraft (`scripts/photocraft.sh`) | Flatpak from ArtCraft's own repo | Flatpak from Flathub | It isn't on Flathub. Details: [photocraft.md](photocraft.md). |
 | VectorCraft (`scripts/vectorcraft.sh`) | Flatpak from ArtCraft's own repo | Flatpak from Flathub | It isn't on Flathub. Details: [vectorcraft.md](vectorcraft.md). |
 | FilmCraft (`scripts/filmcraft.sh`) | Flatpak from ArtCraft's own repo | Flatpak from Flathub | It isn't on Flathub. Details: [filmcraft.md](filmcraft.md). |
+| Hex (`scripts/hex.sh`) | Anomaly's own installer, `~/.local/bin/hex`, stable releases only | Flatpak or Homebrew | It isn't on either (Homebrew's `hex` is an unrelated hexdump tool). Hex updates itself. |
 
 Origin: 2026-12-12, decided while adding Bitwarden and Claude Code.
 
@@ -72,3 +73,17 @@ The app's own updater did not keep the AppImage current (this machine was on 202
 - [ ] When a newer version is out, it replaces the old AppImage and updates the recorded version.
 - [ ] A download whose checksum doesn't match is thrown away and the installed AppImage is left unchanged.
 - [ ] With no network, an existing install is reported as installed and the script exits 0.
+
+### Hex install
+
+**Intent:** Hex (voice dictation) installs unattended, from stable releases only.
+
+**Surfaces:**
+- `scripts/hex.sh`
+
+#### Scenarios
+
+- [x] On a fresh home folder, the stable release installs without questions (checked 2026-12-30, version 3.9.1).
+- [x] A second run changes nothing and reports "already installed" (checked 2026-12-30).
+- [ ] After `hex model install`, dictating types the text into the active window on Aurora's desktop.
+- [ ] Hex starts by itself after logging in.
