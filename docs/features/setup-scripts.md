@@ -32,6 +32,7 @@ Each exception is listed here, with the reason, and noted in the script's header
 | FilmCraft (`scripts/filmcraft.sh`) | Flatpak from ArtCraft's own repo | Flatpak from Flathub | It isn't on Flathub. Details: [filmcraft.md](filmcraft.md). |
 | Hex (`scripts/hex.sh`) | Anomaly's own installer, `~/.local/bin/hex`, stable releases only | Flatpak or Homebrew | It isn't on either (Homebrew's `hex` is an unrelated hexdump tool). Hex updates itself. |
 | Hermes (`scripts/hermes.sh`) | Nous Research's own installer, in `~/.hermes-private` | Flatpak or Homebrew | It is the install method Hermes documents for Linux. Details: [hermes.md](hermes.md). |
+| audible-cli (`scripts/audible-cli.sh`) | `uv tool install` from PyPI, with its own Python 3.14; `uv` itself comes from Homebrew | Flatpak or Homebrew | Homebrew doesn't have it, and `uv` is the install its author recommends. It doesn't support Aurora's Python 3.15. |
 
 Origin: 2026-12-12, decided while adding Bitwarden and Claude Code.
 
@@ -88,3 +89,16 @@ The app's own updater did not keep the AppImage current (this machine was on 202
 - [x] A second run changes nothing and reports "already installed" (checked 2026-12-30).
 - [ ] After `hex model install`, dictating types the text into the active window on Aurora's desktop.
 - [ ] Hex starts by itself after logging in.
+
+### audible-cli install
+
+**Intent:** audible-cli installs unattended and doesn't depend on Aurora's own Python version.
+
+**Surfaces:**
+- `scripts/audible-cli.sh`
+
+#### Scenarios
+
+- [x] With neither `uv` nor audible-cli installed, both install without questions and `audible --version` runs (checked 2027-01-01, version 0.6.0).
+- [x] A second run changes nothing and reports "already installed" (checked 2027-01-01).
+- [ ] After `audible quickstart`, `audible library list` shows the account's library.
