@@ -1,5 +1,7 @@
 # Hermes: private AI chat
 
+> **Removed 2027-01-02, kept only as history.** `privateai` and `scripts/hermes-agent.sh` no longer exist. Use [DigiAI](digi-ai.md) instead.
+
 Chat with an AI in the laptop's terminal (`privateai`) while the model runs on a Windows gaming PC (RTX 3070) at home. Used mainly for diagnosing problems on Aurora. Cloud assistants stay separate, for planning and discussion.
 
 | Machine | Runs | Set up with |

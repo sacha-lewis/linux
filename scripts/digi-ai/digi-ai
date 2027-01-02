@@ -60,6 +60,8 @@ terminal=(-i)
 # :Z gives the chat folder a label only this box can use. The rules and settings
 # use the shared :z, because Hermes keeps copies of them between chats.
 # --no-hosts: don't copy this computer's host names into the box.
+# PYTHON...: keep compiled files between chats; without this every start takes
+# about 30 seconds instead of 12.
 # The tool list comes last, so nothing typed after `digi-ai` can widen it.
 podman run "${terminal[@]}" "${locked[@]}" --name digi-ai --init --no-hosts --tz=local \
     --network digi-ai-inside \
@@ -68,5 +70,6 @@ podman run "${terminal[@]}" "${locked[@]}" --name digi-ai --init --no-hosts --tz
     -v "$CONF/SOUL.md:/opt/data/SOUL.md:ro,z" \
     -v "$CONF/config.yaml:/opt/data/config.yaml:ro,z" \
     -e HERMES_WRITE_SAFE_ROOT=/workspace \
+    -e PYTHONDONTWRITEBYTECODE= -e PYTHONPYCACHEPREFIX=/opt/data/pycache \
     --entrypoint /opt/hermes/.venv/bin/hermes "$IMAGE" \
     chat "$@" --toolsets file,clarify 9>&-

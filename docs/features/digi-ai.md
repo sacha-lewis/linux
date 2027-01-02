@@ -1,6 +1,6 @@
 # DigiAI: local AI in a box
 
-Status: **phase 1 is built and tested (2027-01-01, Hermes 1.1.3); phases 2 to 5 are only planned.** `privateai` is still installed until phase 1 has been used for real.
+Status: **phase 1 is built and tested (2027-01-01, Hermes 1.1.3); phases 2 to 5 are only planned.** It replaced `privateai`, removed 2027-01-02.
 
 `digi-ai` starts Hermes Agent inside a rootless Podman container. It writes only in `~/digi-workspace`, reads only what is switched on in a whitelist, and uses a model on your own hardware. It guides you through Linux problems one step at a time. It can run only the commands on the whitelist; you run everything else yourself.
 
@@ -33,6 +33,7 @@ digi-ai                     # start a chat; /exit ends it
 digi-ai --resume latest     # continue the last one
 ```
 
+- **Starting takes about 12 seconds,** and about 30 the first time after installing or updating.
 - **Change the rules or the model:** edit `scripts/digi-ai/SOUL.md` or `config.yaml` in this repo and run the setup script again. It replaces the applied copies.
 - **Update Hermes:** change `IMAGE` in `scripts/digi-ai/digi-ai` to a newer release and run the setup script again.
 - **Remove:** `podman volume rm digi-ai-data` (deletes the chats), `podman network rm digi-ai-inside digi-ai-outside`, `podman rmi` the image, then delete `~/.config/digi-ai` and `~/.local/bin/digi-ai`.
@@ -46,12 +47,12 @@ Decided 2027-01-01.
 3. **The rules are mounted read-only as Hermes' `SOUL.md`.** A rules file in the workspace, such as `AGENTS.md`, may add instructions to that chat. This is accepted: it can't change the mounts, tools, network or whitelist. The launcher doesn't check for it.
 4. **Whitelisted commands** can be run at any time during a chat, through the same helper.
 5. **Chats are exported** to markdown on a clean exit only.
-6. **Old `privateai` chats** are test data. They are deleted, not exported.
+6. **Old `privateai` chats** are test data. They were deleted, not exported.
 
 ## Decisions
 
 - **One command.** `digi-ai` always uses the container. There is no switch to skip it.
-- **`privateai` stays until phase 1 works.** Then remove it, and take plain `hermes` off the path, because it skips every limit.
+- **`digi-ai` is the only way in.** `privateai` and plain `hermes`, which skipped every limit, were removed once phase 1 worked.
 - **Nothing else is readable unless it is in the whitelist.** Every line starts commented out.
 - **It only starts in `~/digi-workspace` or a folder under it.** Anywhere else, the launcher refuses. This is fixed in the launcher, not a whitelist setting.
 - **Only the current folder is visible.** Started in `~/digi-workspace` itself, that is everything in it, exported chats included.
@@ -144,7 +145,7 @@ Done when:
 - [x] From inside the container, a public website, the home router and another Tailscale device all fail to connect.
 - [x] Running the setup script again changes nothing.
 - [x] A second chat at the same time is refused, and nothing keeps running after a clean exit or a closed window.
-- [ ] `privateai`, plain `hermes` and `scripts/hermes-agent.sh` are removed, and `~/.hermes-private` is deleted with its test chats. The Windows guide stays.
+- [x] `privateai`, plain `hermes` and `scripts/hermes-agent.sh` are removed, and `~/.hermes-private` is deleted with its test chats. The Windows guide stays.
 
 ## Phase 2: session export
 
