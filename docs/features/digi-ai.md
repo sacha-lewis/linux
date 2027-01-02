@@ -1,6 +1,6 @@
 # DigiAI: local AI in a box
 
-Status: **planned, nothing built yet.** Written 2027-01-01. Checked the same day against Hermes 1.1.2 and with throwaway Podman containers. **The decisions are made.**
+Status: **phase 1 is built and tested (2027-01-01, Hermes 1.1.3); phases 2 to 5 are only planned.** `privateai` is still installed until phase 1 has been used for real.
 
 `digi-ai` starts Hermes Agent inside a rootless Podman container. It writes only in `~/digi-workspace`, reads only what is switched on in a whitelist, and uses a model on your own hardware. It guides you through Linux problems one step at a time. It can run only the commands on the whitelist; you run everything else yourself.
 
@@ -20,6 +20,22 @@ Terminal in ~/digi-workspace
 From phase 3:
   Hermes container -> socket file -> helper on the laptop -> listed commands and sites only
 ```
+
+## Use
+
+Set up the PC first ([hermes-windows.md](../../scripts/hermes-windows.md)). Then, on the laptop:
+
+```bash
+DIGI_AI_PC=<PC's Tailscale name> bash scripts/digi-ai.sh    # once
+
+cd ~/digi-workspace
+digi-ai                     # start a chat; /exit ends it
+digi-ai --resume latest     # continue the last one
+```
+
+- **Change the rules or the model:** edit `scripts/digi-ai/SOUL.md` or `config.yaml` in this repo and run the setup script again. It replaces the applied copies.
+- **Update Hermes:** change `IMAGE` in `scripts/digi-ai/digi-ai` to a newer release and run the setup script again.
+- **Remove:** `podman volume rm digi-ai-data` (deletes the chats), `podman network rm digi-ai-inside digi-ai-outside`, `podman rmi` the image, then delete `~/.config/digi-ai` and `~/.local/bin/digi-ai`.
 
 ## Settled
 
@@ -49,16 +65,16 @@ Decided 2027-01-01.
 
 | What | Where | Hermes can |
 |---|---|---|
-| Source: setup script, launcher, Containerfile, rules | `scripts/digi-ai.sh` and `scripts/digi-ai/` | Not see it |
-| Applied rules, `whitelist.conf` and the model address | `~/.config/digi-ai/` | Read the rules only |
+| Source: setup script, launcher, forwarder, rules, settings | `scripts/digi-ai.sh` and `scripts/digi-ai/` | Not see it |
+| Applied rules, settings and the PC's name (`whitelist.conf` from phase 3) | `~/.config/digi-ai/` | Read the rules and settings only |
 | Work: notes, scripts, session exports | `~/digi-workspace/` | Read and write |
-| Hermes' own data and chat history | A Podman volume | Not through its file tools |
+| Hermes' own data and chat history | The Podman volume `digi-ai-data` | Not through its file tools |
 | Hermes itself | The Podman image | Run |
 | The helper's log (phase 3) | On the laptop, outside the workspace | Not see it |
 
 ## What was tested
 
-Checked 2027-01-01 on the laptop, in throwaway containers.
+Checked 2027-01-01 on the laptop, in throwaway containers, before phase 1 was built.
 
 | Question | Result |
 |---|---|
@@ -72,8 +88,6 @@ Checked 2027-01-01 on the laptop, in throwaway containers.
 | Can the container read system folders? | `/usr/share/man` opens. SELinux blocks the Flatpak folders and some files in `/etc`; they open with `--security-opt label=disable` |
 | Does `qwen3.5:4b` fit the graphics card? | Yes, fully: 4.5 GB with the 64K context |
 
-Not tested yet: Hermes itself running in a container with these settings.
-
 ## Before phase 1
 
 - [ ] From another Tailscale device, run the `curl` test at the end of step 7 in `scripts/hermes-windows.md`. It must fail. Ollama has no login, so any device that can reach it can use it.
@@ -85,15 +99,16 @@ Not tested yet: Hermes itself running in a container with these settings.
 
 Build:
 
-- **Image:** try Hermes' own image (`nousresearch/hermes-agent`, a fixed version) first. It normally starts as root and then switches user, which may clash with the settings below. If so, write a small `Containerfile` with program and data apart.
+- **Image:** Hermes' own (`nousresearch/hermes-agent`), fixed to one exact version. No `Containerfile` is needed: the image accepts its built-in user 10000, and Podman maps that user to yours, so nothing starts as root.
 - **Launcher** `digi-ai`: refuses outside `~/digi-workspace` (after resolving links) or if a chat is already open, says so if the model can't be reached, then starts both containers and stops both at the end.
-- **Setup script:** builds the image, installs the launcher, creates the folders and copies the rules. Safe to run twice, and never overwrites a whitelist you have edited.
+- **Setup script:** downloads the image, installs the launcher, creates the folders and copies the rules. Safe to run twice. From phase 3, it never overwrites a whitelist you have edited.
 
 Container settings:
 
-- `--rm -it`, `--userns=keep-id`, `--cap-drop=all`, `--security-opt=no-new-privileges`
+- `--rm -it`, `--userns=keep-id:uid=10000,gid=10000`, `--cap-drop=all`, `--security-opt=no-new-privileges`
 - The current folder mounted writable with `:Z`, so SELinux allows access
 - The rules mounted read-only as Hermes' `SOUL.md`, and Hermes' settings read-only
+- `--no-hosts`, so this computer's host names aren't copied in
 - `HERMES_WRITE_SAFE_ROOT` set to the workspace, so file tools can't write to Hermes' own data
 - `--toolsets file,clarify`: read, write, edit and search files, and ask you a question. No terminal, web, MCP or cron
 
@@ -116,27 +131,19 @@ Never mount or pass in:
 
 Keep them short, because small models follow a few clear rules better than many:
 
-```markdown
-# DigiAI rules
-
-1. Answer only from the output and files in front of you.
-2. Before relying on a command or option, ask me to run it with --help, unless its help text is already here.
-3. Give one command at a time. Say what it does and why, then wait for my result.
-4. Quote the line that proves each point.
-5. If you aren't sure, say "I don't know".
-6. After writing a file, read it back. Never say you created or changed a file without doing that.
-```
+The rules are in [scripts/digi-ai/SOUL.md](../../scripts/digi-ai/SOUL.md).
 
 Done when:
 
-- [ ] A markdown file it says it created really exists.
-- [ ] It can't read `~/.ssh`, a sibling folder or this repo.
-- [ ] It can't change its `SOUL.md`, settings or tools.
-- [ ] It refuses to start outside `~/digi-workspace`, also through a link.
-- [ ] Hermes starts and answers normally with no internet.
-- [ ] It reaches the model over Tailscale, through the forwarder, and says so clearly when it can't.
-- [ ] From inside the container, a public website, the home router and another Tailscale device all fail to connect.
-- [ ] Running the setup script again changes nothing.
+- [x] A markdown file it says it created really exists.
+- [x] It can't read `~/.ssh`, a sibling folder or this repo.
+- [x] It can't change its `SOUL.md`, settings or tools.
+- [x] It refuses to start outside `~/digi-workspace`, also through a link.
+- [x] Hermes starts and answers normally with no internet.
+- [x] It reaches the model over Tailscale, through the forwarder, and says so clearly when it can't.
+- [x] From inside the container, a public website, the home router and another Tailscale device all fail to connect.
+- [x] Running the setup script again changes nothing.
+- [x] A second chat at the same time is refused, and nothing keeps running after a clean exit or a closed window.
 - [ ] `privateai`, plain `hermes` and `scripts/hermes-agent.sh` are removed, and `~/.hermes-private` is deleted with its test chats. The Windows guide stays.
 
 ## Phase 2: session export
@@ -172,11 +179,12 @@ A small script that runs outside the container, as your user. It is how Hermes g
 - The launcher starts it with `digi-ai` and stops it at the end. It is not an always-on service.
 - It is an MCP server with two tools: run a listed command, and fetch a page. These are the only tools phase 3 adds. Hermes still has no terminal.
 - It is reached through a socket file mounted into the container, not a network port.
-- It reads `whitelist.conf` itself. Hermes can't change the list.
+- It reads `whitelist.conf` itself, once, when it starts. Hermes can't change the list. After editing it, restart `digi-ai`.
 - Commands run exactly as written in the file, without a shell. Hermes picks a line and can't add arguments or chain commands. A command that needs an app name therefore needs one line per app.
 - `[help]` text is available on request in the same way.
 - It limits how long a command runs and how much output it returns.
 - It logs every request, including refused ones, outside the workspace.
+- When this is built, add a rule for Hermes: *"If a command is on the list, run it with the helper. For anything else, give me one command and wait for my result."*
 
 ### Whitelist
 
@@ -185,8 +193,6 @@ Draft of `whitelist.conf`. Uncomment a line to allow it:
 ```text
 [read]
 # /etc
-# /var/lib/flatpak
-# ~/.local/share/flatpak
 
 [commands]
 # ps -eo pid,user,comm
@@ -212,7 +218,7 @@ Draft of `whitelist.conf`. Uncomment a line to allow it:
 - `ps aux` was replaced: it shows other programs' full command lines, which can contain passwords or tokens.
 - `[help]` replaces reading `/usr/share/man`, where pages are stored compressed. The helper returns the listed command's man page, or its `--help` if it has none (such as `ujust`), as plain text. They can be too long for a small model, so the output limit applies.
 - Mount system folders read-only, and **never with `:Z` or `:z`**. Those relabel the real files and can break the system.
-- For folders SELinux blocks, `label=disable` works but removes one layer of protection from the whole container. Use it only when such a line is switched on. The folder, read-only and network limits still hold.
+- SELinux blocks the Flatpak folders, so they are not on the list. `flatpak info --show-permissions` through the helper should cover the need.
 - The launcher refuses lines that expose too much, even if someone adds them: `/`, the home folder, `~/.ssh`, and the two below.
 - Never allow all of `~/.var/app`: it holds browser logins, cookies and email. Add one low-risk app's folder at a time, only while diagnosing that app.
 - Never allow all of `~/.config`: it holds access tokens for other tools.
@@ -290,7 +296,6 @@ Test before building phase 3:
 
 Other:
 
-- Whether Hermes starts and runs normally with no internet. `privateai` already works with its web requests blocked, which is a good sign.
 - Which larger model fits fully on the graphics card. Check with `ollama ps` while it is answering.
 
 ## Testing
