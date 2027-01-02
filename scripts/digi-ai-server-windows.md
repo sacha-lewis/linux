@@ -68,7 +68,7 @@ ollama run qwen3.5:4b
 
 Give it an Aurora problem you have already solved, with a few lines of real output. Type `/bye` to leave.
 
-**Stop here if the answers are poor.** Choose another model before going further.
+**Stop here if the answers are poor.** Choose another model before going further: see "Switch to another model" in [digi-ai.md](../docs/features/digi-ai.md).
 
 ## 6. Limit who can connect
 

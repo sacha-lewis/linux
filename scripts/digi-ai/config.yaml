@@ -2,7 +2,7 @@
 # change them. The tools it may use are set in the launcher, not here.
 model:
   provider: custom
-  default: "qwen3.5:4b"
+  default: "qwen3.5:9b"
   base_url: "http://model.internal:11434/v1"   # the forwarder, not the PC itself
   context_length: 65536
 fallback_providers: []          # never another model or a cloud service

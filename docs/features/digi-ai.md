@@ -34,9 +34,43 @@ digi-ai --resume latest     # continue the last one
 ```
 
 - **Starting takes about 12 seconds,** and about 30 the first time after installing or updating.
-- **Change the rules or the model:** edit `scripts/digi-ai/SOUL.md` or `config.yaml` in this repo and run the setup script again. It replaces the applied copies.
+- **Change the rules:** edit `scripts/digi-ai/SOUL.md` in this repo and run `bash scripts/digi-ai.sh` again. It replaces the applied copy.
 - **Update Hermes:** change `IMAGE` in `scripts/digi-ai/digi-ai` to a newer release and run the setup script again.
 - **Remove:** `podman volume rm digi-ai-data` (deletes the chats), `podman network rm digi-ai-inside digi-ai-outside`, `podman rmi` the image, then delete `~/.config/digi-ai` and `~/.local/bin/digi-ai`.
+
+### Switch to another model
+
+The model lives on the PC, and the laptop only names it. Pick one from the [Ollama library](https://ollama.com/library) that supports tools. Its download must be clearly smaller than the graphics card's memory (8 GB), because the context needs room too.
+
+| Model | Download | On the 8 GB card with the 64K context |
+|---|---|---|
+| `qwen3.5:4b` | 3.3 GB | Fits: 4.5 GB in use. Writes about 106 tokens per second |
+| `qwen3.5:4b-q8_0` | 5.2 GB | Should fit. Same model, stored more precisely |
+| `qwen3.5:9b` | 6.6 GB | Doesn't fit fully: 7.9 GB, 28% on the CPU. Writes about 24 tokens per second, which is still usable (measured 2027-01-02) |
+
+1. **On the PC,** in PowerShell, download and try it:
+
+   ```powershell
+   ollama pull qwen3.5:9b
+   ollama run qwen3.5:9b "Reply with only READY"
+   ollama ps
+   ```
+
+   `ollama ps` should show a context of `65536` and `100% GPU`. If part of it runs on the CPU, it still works but is slower. Step 4 of the [PC guide](../../scripts/digi-ai-server-windows.md) has a setting that saves graphics memory.
+
+2. **On the laptop,** close any open chat. In `scripts/digi-ai/config.yaml`, change the `default:` line to the new name, then apply it:
+
+   ```bash
+   bash scripts/digi-ai.sh
+   ```
+
+   Expect: `placed .../config.yaml`.
+
+3. **Start a new chat** with `digi-ai`, not `--resume`. The new name shows at the bottom of the screen.
+
+To go back, change the line back and run the script again. Both models can stay on the PC; `ollama rm <name>` there deletes one.
+
+**Compare them fairly:** ask both the same questions about the same files, and check the answers against the files yourself.
 
 ## Settled
 
@@ -91,7 +125,6 @@ Checked 2027-01-01 on the laptop, in throwaway containers, before phase 1 was bu
 
 ## Before phase 1
 
-- [ ] From another Tailscale device, run the `curl` test at the end of step 7 in `scripts/digi-ai-server-windows.md`. It must fail. Ollama has no login, so any device that can reach it can use it.
 - [ ] **The model is good enough.** Everything here depends on it. On 2027-01-01, `qwen3.5:4b` read Firefox's Flatpak permissions mostly correctly, but got one path wrong and invented a command. It has also claimed to create a file it hadn't. Repeat the test with a larger model that fits the graphics card, context included: `ollama ps` should show `100% GPU`. If no model that fits is good enough, stop here.
 
 ## Phase 1: the box
@@ -269,6 +302,7 @@ Use it for a few weeks. Write down each real problem and whether it helped.
 
 ## Phase 5: into Digi Display
 
+- [ ] **First, check that only the laptop can use Ollama.** From another Tailscale device, run the `curl` test at the end of step 7 in `scripts/digi-ai-server-windows.md`. It must fail. Until then, treat Ollama as open to every device on the Tailscale network: it has no login, so they could use it or delete its models. Moved here from "Before phase 1" on 2027-01-02.
 - Move the source into Digi Display.
 - Add a launcher icon that opens a terminal in `~/digi-workspace` with `digi-ai` running.
 - Keep the applied rules outside any git checkout. Otherwise a pull could change the rules mid-chat, and mounting the wrong folder would expose the recipes.
