@@ -23,7 +23,7 @@ From phase 3:
 
 ## Use
 
-Set up the PC first ([hermes-windows.md](../../scripts/hermes-windows.md)). Then, on the laptop:
+Set up the PC first ([digi-ai-server-windows.md](../../scripts/digi-ai-server-windows.md)). Then, on the laptop:
 
 ```bash
 DIGI_AI_PC=<PC's Tailscale name> bash scripts/digi-ai.sh    # once
@@ -91,7 +91,7 @@ Checked 2027-01-01 on the laptop, in throwaway containers, before phase 1 was bu
 
 ## Before phase 1
 
-- [ ] From another Tailscale device, run the `curl` test at the end of step 7 in `scripts/hermes-windows.md`. It must fail. Ollama has no login, so any device that can reach it can use it.
+- [ ] From another Tailscale device, run the `curl` test at the end of step 7 in `scripts/digi-ai-server-windows.md`. It must fail. Ollama has no login, so any device that can reach it can use it.
 - [ ] **The model is good enough.** Everything here depends on it. On 2027-01-01, `qwen3.5:4b` read Firefox's Flatpak permissions mostly correctly, but got one path wrong and invented a command. It has also claimed to create a file it hadn't. Repeat the test with a larger model that fits the graphics card, context included: `ollama ps` should show `100% GPU`. If no model that fits is good enough, stop here.
 
 ## Phase 1: the box

@@ -1,6 +1,6 @@
-# Hermes: Windows PC setup
+# DigiAI server: Windows PC setup
 
-Sets up the Windows gaming PC (RTX 3070) to run the AI model for Hermes on the Linux laptop. Done by hand; `apply.sh` does not run this file.
+Sets up the Windows gaming PC (RTX 3070) to run the AI model for DigiAI (`digi-ai`) on the Linux laptop. Done by hand; `apply.sh` does not run this file.
 
 This repo is public: don't write the PC's or laptop's Tailscale address in here.
 
@@ -34,7 +34,7 @@ Quit Ollama from its tray icon, then:
 [Environment]::SetEnvironmentVariable("OLLAMA_CONTEXT_LENGTH", "65536", "User")
 ```
 
-These mean: only this PC can reach Ollama, no cloud models, and enough context for Hermes (it needs at least 64,000).
+These mean: only this PC can reach Ollama, no cloud models, and enough context for Hermes, the program inside DigiAI (it needs at least 64,000).
 
 Start Ollama from the Start menu and open a **new** PowerShell window:
 

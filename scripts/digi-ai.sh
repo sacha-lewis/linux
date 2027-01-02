@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs: DigiAI (command `digi-ai`): Hermes Agent in a locked-down container,
 #           using a model on your own Windows PC over Tailscale.
-#           Set up the PC first: scripts/hermes-windows.md
+#           Set up the PC first: scripts/digi-ai-server-windows.md
 # How:      Hermes' own image from Docker Hub, run with rootless Podman (in
 #           Aurora). About 3.8 GB. The image is fixed to one exact version, set
 #           in scripts/digi-ai/digi-ai.
