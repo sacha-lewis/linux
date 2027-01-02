@@ -19,6 +19,7 @@ This repo is public: no PC names, addresses, client names or private folder name
 - **It can read its rules but never change them.**
 - **The repo is never mounted.** The container sees only the applied copy of the rules.
 - **Local models only.** No cloud provider, and no fallback to one.
+- **No internet.** The container can reach the model and nothing else: no web, no home network, no other Tailscale devices. Only building or updating the image uses the internet. A later version may fetch pages from whitelisted sites, through a helper outside the container (see "Later").
 - **The model address is one setting,** kept on the laptop and out of this repo.
 
 ## Where things live
@@ -52,6 +53,12 @@ Container settings:
 - The rules mounted read-only
 - File tools only: no terminal, web, MCP or cron
 
+Network (to test):
+
+- Put Hermes on a Podman network created with `--internal`, which has no route out.
+- Run a second, tiny forwarder container on both that network and a normal one. It passes traffic only to the model's address and port.
+- Hermes uses the forwarder as its model address. This is enforced by the network, unlike proxy settings, which a program can ignore.
+
 Never mount or pass in:
 
 - The whole home folder, `~/.ssh`, projects or cloud drives
@@ -66,7 +73,8 @@ Done when:
 - [ ] It can't read `~/.ssh`, a sibling folder or this repo.
 - [ ] It can't change its own rules.
 - [ ] It refuses to start outside `~/digi-workspace`.
-- [ ] It reaches the model over Tailscale.
+- [ ] It reaches the model over Tailscale, through the forwarder.
+- [ ] From inside the container, a public website, the home router and another Tailscale device all fail to connect.
 - [ ] `privateai` and plain `hermes` are removed.
 
 ## Phase 2: session export
@@ -166,9 +174,34 @@ Use it for a few weeks. Write down each real problem and whether it helped.
 - A small model on the laptop for when the PC is unreachable. It must show which model answered.
 - Separate rules per role, owned by the admin, so staff can read but not change them.
 - Answers from a company's own guides, read-only.
+- Whitelisted websites (below).
+
+### Whitelisted websites
+
+**Goal:** DigiAI can read pages from sites an admin has approved, and the container still has no internet.
+
+- Add a `[sites]` section to `whitelist.conf`, with every line commented out.
+- A small helper outside the container fetches the page. Hermes only asks for an address and gets text back.
+- The helper refuses any site not on the list, including when an approved site redirects to another one.
+- It only reads pages: no logins, no forms, no uploads.
+- It shows the full address and waits for a yes, because an address can carry private data out.
+- Every fetch is logged.
+- Prefer official documentation. Be careful with sites where anyone can post, such as forums and code hosting: a page can contain instructions aimed at the AI.
+- No search engines. A search sends the question itself out.
+
+Draft:
+
+```text
+[sites]
+# docs.getaurora.dev
+# docs.flatpak.org
+# docs.podman.io
+```
+
+Build it only after phase 4, and only if missing web pages turned out to be a real problem. Until then, save a page into `~/digi-workspace` by hand.
 
 ## Open questions
 
-- How to limit the container to the model's PC and nothing else. Proxy settings can be ignored by a program; only a firewall enforces it.
-- Whether the container can use the PC's Tailscale name or needs its address.
+- Whether Hermes starts and runs normally with no internet.
+- Whether the forwarder can use the PC's Tailscale name or needs its address.
 - Which larger model fits fully on the graphics card. Check with `ollama ps` while it is answering.
