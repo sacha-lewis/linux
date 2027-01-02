@@ -31,7 +31,7 @@ Each exception is listed here, with the reason, and noted in the script's header
 | VectorCraft (`scripts/vectorcraft.sh`) | Flatpak from ArtCraft's own repo | Flatpak from Flathub | It isn't on Flathub. Details: [vectorcraft.md](vectorcraft.md). |
 | FilmCraft (`scripts/filmcraft.sh`) | Flatpak from ArtCraft's own repo | Flatpak from Flathub | It isn't on Flathub. Details: [filmcraft.md](filmcraft.md). |
 | Hex (`scripts/hex.sh`) | Anomaly's own installer, `~/.local/bin/hex`, stable releases only | Flatpak or Homebrew | It isn't on either (Homebrew's `hex` is an unrelated hexdump tool). Hex updates itself. |
-| Hermes (`scripts/hermes.sh`) | Nous Research's own installer, in `~/.hermes-private` | Flatpak or Homebrew | It is the install method Hermes documents for Linux. Details: [hermes.md](hermes.md). |
+| Hermes (`scripts/hermes-agent.sh`) | Nous Research's own installer, in `~/.hermes-private` | Flatpak or Homebrew | It is the install method Hermes documents for Linux. Details: [hermes.md](hermes.md). |
 | audible-cli (`scripts/audible-cli.sh`) | `uv tool install` from PyPI, with its own Python 3.14; `uv` itself comes from Homebrew | Flatpak or Homebrew | Homebrew doesn't have it, and `uv` is the install its author recommends. It doesn't support Aurora's Python 3.15. |
 
 Origin: 2026-12-12, decided while adding Bitwarden and Claude Code.

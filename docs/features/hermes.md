@@ -4,20 +4,58 @@ Chat with an AI in the laptop's terminal (`privateai`) while the model runs on a
 
 | Machine | Runs | Set up with |
 |---|---|---|
-| Linux laptop | Hermes Agent, chat history | `scripts/hermes.sh` |
+| Linux laptop | Hermes Agent, chat history | `scripts/hermes-agent.sh` |
 | Windows PC | Ollama and the model, shared through Tailscale | [scripts/hermes-windows.md](../../scripts/hermes-windows.md) |
 
 Origin: 2026-12-30, asked for a private assistant split over the two machines; agreed to start with the small `qwen3.5:4b` model and chat only.
+
+## How it is set up
+
+Checked on the laptop on 2027-01-01, without changing anything. The PC's name and addresses are left out because this repo is public.
+
+Hermes Agent runs directly on the Linux laptop, as your own user, with no container. It is started by hand with `privateai`. The model runs in Ollama on the Windows PC and is reached over Tailscale. In `privateai`, Hermes can only chat: no shell, files or web. Plain `hermes` skips that limit and could reach everything your user can.
+
+```text
+Laptop terminal (privateai)
+  -> Hermes Agent (same laptop)
+  -> Tailscale
+  -> Windows PC: Ollama -> qwen3.5:4b on the RTX 3070
+```
+
+| Area | Finding | Proof |
+|---|---|---|
+| Install | Version 1.1.2 in `~/.hermes-private`; no systemd service | `gateway_state.json`, `systemctl --user list-unit-files` |
+| Install | An open chat has a helper process running beside it | `ps` |
+| Isolation | On the host as your own user; no container or mounts | `ps`, `podman ps -a`, `docker ps -a` |
+| Model | Endpoint is `http://<PC name>:11434/v1`, no fallback provider | `config.yaml`; the PC answered and listed the model |
+| Network | Hermes listens on 127.0.0.1 only, on two ports that can change | `ss -tlnp` |
+| Network | Its dashboard page loads without a login, but sessions, config and keys are refused (401) | `curl` |
+| Network | The laptop shares nothing through Tailscale Serve | `tailscale serve status` |
+| Permissions | `privateai` allows only `clarify` (asking you a question) | `--toolsets clarify` in `~/.local/bin/privateai` |
+| Permissions | The model tried `terminal` once and `read_file` once; both were refused | `state.db` |
+| Permissions | No MCP servers, messaging or scheduled jobs found | `config.yaml`, `gateway_state.json`, `cron/` |
+| Permissions | Default approval is `smart`: an AI approves commands it judges low-risk without asking | Hermes' `config_defaults.py` |
+| Reach | With all tools on: `~/.ssh`, every project and mounted cloud drives | file permissions |
+| Reach | A user in the `docker` group effectively has root, and so would Hermes | `id` |
+| Data | Chats are in `state.db`; `memories/` is empty; the laptop's disk is encrypted | `ls`, `lsblk` |
+| Data | Metrics are off; web requests other than to the PC go to a dead-end proxy | `config.yaml`, `privateai` |
+| Data | No API keys are set | `.env` |
+
+### Unknown
+
+- Whether other Tailscale devices can also reach Ollama, which has no login. To check, run the `curl` test at the end of step 7 in [hermes-windows.md](../../scripts/hermes-windows.md) from another device: it must fail.
+- How Ollama is bound on the PC, and whether the model is fully on the graphics card. Neither can be seen from the laptop.
+- Whether anything could bypass the proxy (see "Limits" below).
 
 ## Install
 
 Set up the PC first. Then, on the laptop, with the PC's Tailscale name:
 
 ```bash
-HERMES_RIG=<PC name> bash scripts/hermes.sh
+HERMES_RIG=<PC name> bash scripts/hermes-agent.sh
 ```
 
-The name is saved only on the laptop, never in this public repo. `hermes` is off in `profile.example` because it needs the PC. Without `HERMES_RIG`, the script installs Hermes and prints the command above.
+The name is saved only on the laptop, never in this public repo. `hermes-agent` is off in `profile.example` because it needs the PC. Without `HERMES_RIG`, the script installs Hermes and prints the command above.
 
 ## Use
 
@@ -57,8 +95,12 @@ To remove it, chat history included, delete `~/.hermes-private` and `privateai`,
 
 ## Not done yet
 
-- Letting Hermes run checks itself. Its default approval mode only asks about commands it considers dangerous; asking before every command must be tested first.
+- Letting Hermes run checks itself. Its default approval mode (`smart`) lets an AI approve commands it judges low-risk; asking before every command must be tested first.
 - A firewall that allows Hermes to reach only the PC.
+- Running Hermes in rootless Podman. Worth doing when it gets real tools; while `privateai` can only chat, it adds little. The smallest change:
+  - Build a small image with Hermes in it, and have `privateai` start it with `podman run --rm -it`.
+  - Mount one project folder, plus a separate volume for Hermes' own data. Never mount the home folder, `~/.ssh` or the Docker socket.
+  - Test that the container can still reach the PC over Tailscale.
 
 ## Testing
 
@@ -67,7 +109,7 @@ To remove it, chat history included, delete `~/.hermes-private` and `privateai`,
 **Intent:** Hermes installs unattended, and `privateai` never exists with cloud settings.
 
 **Surfaces:**
-- `scripts/hermes.sh`
+- `scripts/hermes-agent.sh`
 
 #### Scenarios
 
