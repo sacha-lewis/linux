@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # DigiAI: local AI in a box (installed by scripts/digi-ai.sh in the linux repo).
 # Starts Hermes in a container that can write only in the current folder and
-# reach only the model. Plan and reasons: docs/features/digi-ai.md
+# reach only the model. What it may use on this laptop is in
+# ~/.config/digi-ai/whitelist.conf. Plan and reasons: docs/features/digi-ai.md
 #
 #   cd ~/digi-workspace && digi-ai      start a chat
 #   digi-ai --resume latest             continue the last one
@@ -9,7 +10,10 @@ set -euo pipefail
 
 # Hermes 1.1.3, fixed to this exact image. Also read by scripts/digi-ai.sh.
 IMAGE="docker.io/nousresearch/hermes-agent@sha256:321d1f195d57d4662b7a3677216017ee38ca0fd461e5a01ac2ccb5cac0545527"
-CONF="$HOME/.config/digi-ai"
+NAME="digi-ai"      # names the containers, networks, chat data and folders below
+CONF="$HOME/.config/$NAME"
+RUN="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$NAME"
+LOG="$HOME/.local/state/$NAME/helper.log"
 WORKSPACE="$HOME/digi-workspace"
 
 fail() { echo "digi-ai: $1" >&2; exit 1; }
@@ -24,7 +28,7 @@ esac
 [[ "$here" != *:* ]] || fail "the folder name can't contain a colon"
 
 # --- One chat at a time ---
-exec 9>"${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/digi-ai.lock"
+exec 9>"$RUN.lock"
 flock -n 9 || fail "a chat is already open in another window"
 
 # --- Can we reach the model? ---
@@ -35,13 +39,32 @@ address="$(getent ahostsv4 "$pc" | awk 'NR == 1 {print $1}')" || true
 curl --noproxy '*' -fsS --max-time 10 -o /dev/null "http://$address:11434/v1/models" 2>/dev/null ||
     fail "can't reach the model on $pc. Is the PC awake, with Ollama and Tailscale running?"
 
-# --- Networks: "inside" has no way out; the forwarder joins both ---
-podman network create --ignore --internal digi-ai-inside >/dev/null
-podman network create --ignore digi-ai-outside >/dev/null
-[[ "$(podman network inspect digi-ai-inside --format '{{.Internal}}')" == true ]] ||
-    fail "the network digi-ai-inside is not closed off; remove it with: podman network rm digi-ai-inside"
+# --- The whitelist: one copy for this whole chat ---
+mkdir -p "$RUN/box" "$(dirname "$LOG")"
+chmod 700 "$RUN" "$(dirname "$LOG")"
+cp "$CONF/whitelist.conf" "$RUN/whitelist.conf"
+echo "digi-ai: switched on in whitelist.conf:"
+folders="$(python3 -I "$CONF/helper.py" check "$RUN/whitelist.conf")" || exit 1
+readable=()
+cp "$CONF/SOUL.md" "$RUN/SOUL.md"       # the rules, plus what it can read this time
+while IFS= read -r folder; do
+    [[ -n "$folder" ]] || continue
+    readable+=(-v "$folder:/laptop$folder:ro")      # never :z here
+    printf '\nThe laptop'"'"'s %s is at /laptop%s. Always open it there.\n' "$folder" "$folder" >>"$RUN/SOUL.md"
+done <<<"$folders"
 
-cleanup() { podman rm -f -i -t 2 digi-ai digi-ai-forwarder >/dev/null 2>&1 9>&- || true; }
+# --- Networks: "inside" has no way out; the forwarder joins both ---
+podman network create --ignore --internal $NAME-inside >/dev/null
+podman network create --ignore $NAME-outside >/dev/null
+[[ "$(podman network inspect $NAME-inside --format '{{.Internal}}')" == true ]] ||
+    fail "the network $NAME-inside is not closed off; remove it with: podman network rm $NAME-inside"
+
+helper=""
+cleanup() {
+    [[ -z "$helper" ]] || kill "$helper" 2>/dev/null || true
+    podman rm -f -i -t 2 "$NAME" "$NAME-forwarder" "$NAME-export" >/dev/null 2>&1 9>&- || true
+    rm -f "$RUN"/box/*.sock
+}
 trap cleanup EXIT
 cleanup     # left over from a crash
 
@@ -49,11 +72,16 @@ cleanup     # left over from a crash
 locked=(--rm --pull=never --userns=keep-id:uid=10000,gid=10000
     --cap-drop=all --security-opt=no-new-privileges)
 
-podman run -d "${locked[@]}" --name digi-ai-forwarder --read-only \
-    --network digi-ai-inside:alias=model.internal --network digi-ai-outside \
+podman run -d "${locked[@]}" --name "$NAME-forwarder" --read-only \
+    --network $NAME-inside:alias=model.internal --network $NAME-outside \
     -v "$CONF/forward.py:/forward.py:ro,Z" \
     --entrypoint python3 "$IMAGE" -I /forward.py "$address" >/dev/null 9>&-
 
+# --- The helper: runs here on the laptop, only while the chat is open ---
+python3 -I "$CONF/helper.py" serve "$RUN/whitelist.conf" "$RUN/box" "$here" </dev/null >>"$LOG" 2>&1 9>&- &
+helper=$!
+
+started="$(date +%s)"
 terminal=(-i)
 [[ -t 0 && -t 1 ]] && terminal=(-it)
 
@@ -63,13 +91,26 @@ terminal=(-i)
 # PYTHON...: keep compiled files between chats; without this every start takes
 # about 30 seconds instead of 12.
 # The tool list comes last, so nothing typed after `digi-ai` can widen it.
-podman run "${terminal[@]}" "${locked[@]}" --name digi-ai --init --no-hosts --tz=local \
-    --network digi-ai-inside \
+podman run "${terminal[@]}" "${locked[@]}" --name "$NAME" --hostname digi-ai-box --init --no-hosts --tz=local \
+    --network $NAME-inside \
     -v "$here:/workspace:Z" -w /workspace \
-    -v digi-ai-data:/opt/data \
-    -v "$CONF/SOUL.md:/opt/data/SOUL.md:ro,z" \
+    -v "$NAME-data:/opt/data" \
+    -v "$RUN/SOUL.md:/opt/data/SOUL.md:ro,z" \
     -v "$CONF/config.yaml:/opt/data/config.yaml:ro,z" \
+    -v "$CONF/bridge.py:/bridge.py:ro,z" -v "$RUN/box:/helper:z" "${readable[@]}" \
     -e HERMES_WRITE_SAFE_ROOT=/workspace \
     -e PYTHONDONTWRITEBYTECODE= -e PYTHONPYCACHEPREFIX=/opt/data/pycache \
     --entrypoint /opt/hermes/.venv/bin/hermes "$IMAGE" \
-    chat "$@" --toolsets file,clarify 9>&-
+    chat "$@" --toolsets file,clarify,mcp-laptop 9>&- || exit $?
+
+# --- After a clean exit: save the chat as markdown ---
+sessions="$WORKSPACE/sessions"
+[[ ! -L "$sessions" ]] || fail "$sessions is a link, so the chat was not saved there"
+mkdir -p "$sessions"
+podman run "${locked[@]}" --name "$NAME-export" --no-hosts --tz=local \
+    --network "$NAME-inside" -v "$NAME-data:/opt/data" \
+    -v "$CONF/config.yaml:/opt/data/config.yaml:ro,z" \
+    -v "$CONF/export.py:/export.py:ro,z" -v "$sessions:/sessions:Z" \
+    -e PYTHONDONTWRITEBYTECODE= -e PYTHONPYCACHEPREFIX=/opt/data/pycache \
+    --entrypoint /opt/hermes/.venv/bin/python "$IMAGE" /export.py "$started" 9>&- ||
+    echo "digi-ai: the chat was not saved as markdown; it is still in Hermes' history" >&2

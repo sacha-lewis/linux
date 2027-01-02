@@ -10,6 +10,7 @@
 #           saved in ~/.config/digi-ai/model-host, never in this public repo.
 # Check:    the image is there, and the installed files match this repo. Files
 #           that differ are replaced, so make changes here, not in ~/.config.
+#           Only whitelist.conf is yours to edit there; it is never replaced.
 # Sudo:     not needed.
 #
 # More: docs/features/digi-ai.md
@@ -41,9 +42,13 @@ place() {   # place <source file> <destination> <mode>
     echo "digi-ai: placed $2"
     changed=true
 }
-for file in SOUL.md config.yaml forward.py; do
+for file in SOUL.md config.yaml forward.py helper.py bridge.py export.py; do
     place "$SOURCE/$file" "$CONF/$file" 644
 done
+
+if [[ ! -e "$CONF/whitelist.conf" ]]; then     # yours to edit, so never replaced
+    place "$SOURCE/whitelist.conf" "$CONF/whitelist.conf" 644
+fi
 
 if [[ -n "$PC" && "$(cat "$CONF/model-host" 2>/dev/null)" != "$PC" ]]; then
     echo "$PC" > "$CONF/model-host"

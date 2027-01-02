@@ -5,6 +5,7 @@ model:
   default: "qwen3.5:9b"
   base_url: "http://model.internal:11434/v1"   # the forwarder, not the PC itself
   context_length: 65536
+_config_version: 69            # matches this Hermes version; stops an upgrade warning
 fallback_providers: []          # never another model or a cloud service
 updates:
   check: false
@@ -17,3 +18,16 @@ telemetry:
     enabled: false
     send: false
     offer_version: 2            # already answered, so Hermes doesn't ask
+mcp_servers:
+  laptop:                       # the helper: listed commands and sites only
+    command: python3
+    args: ["-I", "/bridge.py"]
+    timeout: 90
+    tools:
+      resources: false
+      prompts: false
+    sampling:
+      enabled: false
+tools:
+  tool_search:
+    enabled: "off"              # show the helper's tools directly; simpler for a small model
